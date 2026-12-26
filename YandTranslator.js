@@ -1,4 +1,4 @@
-var SEL = getSelection(), sel, l, t, d = document.activeElement;console.log('lang '+lang);
+var SEL = getSelection(), sel, l, t, d = document.activeElement;console.log(lang);
 if (d.matches('textarea, input')) {
   l = window.scrollX + 1;
   t = window.scrollY + 1; 
