@@ -5,7 +5,8 @@ function Drag() {
         y_pos = 0, // Stores x & y coordinates of the mouse pointer
         x_elem = 0,
         y_elem = 0; // Stores top, left values (edge) of the element
-
+    var dragSelector = '.mydrg, ._mydrg, ._mydrg_';
+    
     // Will be called when user starts dragging an element
     function _drag_init(elem) {
         // Store the object of the element which needs to be moved
@@ -26,22 +27,27 @@ function Drag() {
 
     // Destroy the object when we are done
     function _destroy() {
+        selected.removeEventListener('lostpointercapture', _destroy);
         selected = null;
     }
 
     // Bind the functions...
-    var els = document.querySelectorAll('.mydrg, ._mydrg, ._mydrg_');
-    for (var el of els) el.onmousedown = function(e) {
-        if (e.button != 0) return;
-        if (e.target != this) return;
-        if (this.style.cssText.includes('scale')) this.style.transition = '';
-        if (this.matches('._mydrg') && e.ctrlKey) return;
-        if (this.matches('._mydrg_') && !e.ctrlKey) return;
-        _drag_init(this);
-        return false;
-    };
-    document.onmousemove = _move_elem;
-    document.onmouseup = _destroy;
+    document.addEventListener('pointerdown', function(e) {e.stopPropagation();
+        if (e.button != 0 || !e.target.closest(dragSelector)) return;
+        if (e.target.matches('._mydrg') && e.ctrlKey) return;
+        if (e.target.matches('._mydrg_') && !e.ctrlKey) return;
+        if (e.target.style.cssText.includes('scale'))  e.target.style.transition = '';
+        _drag_init(e.target);
+        e.target.setPointerCapture(e.pointerId);
+        e.target.addEventListener( 'lostpointercapture',  _destroy, {once: true} );
+    })
+    document.addEventListener('dragstart', (e) => {
+         if (e.target.closest(dragSelector)) {
+              e.preventDefault();
+         }
+    });
+
+    document.onpointermove = _move_elem;
 }
 
 
